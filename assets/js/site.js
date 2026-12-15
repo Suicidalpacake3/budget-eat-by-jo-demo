@@ -143,7 +143,7 @@
         '<div class="hero-pic"><img src="' + U.img(S.heroImage) + '" alt="Jo holding a stack of glass containers filled with corn, carrots and baby marrows" width="838" height="1008">' +
         (lead && lead.visible ? '<a class="sticker" href="product.html?id=meal-plan-matrix"><span>4 weeks of dinners</span><b>' + money(lead.price) + '</b></a>' : '') + '</div></div></section>' +
         '<section class="five"><div class="wrap"><p class="clock" aria-hidden="true">17:00</p><div><h2>You\'ve just walked in the door and the kids are hungry</h2><p>There\'s stuff in the fridge but nothing that goes together, and you\'re standing there completely blank.</p><p class="five-turn"><mark>You\'re not disorganised.</mark> <mark>You\'re not a bad mom.</mark> <mark>You just don\'t have a system.</mark></p></div></div></section>' +
-        Kitchen.html() + slip() +
+        Kitchen.html(lead && lead.visible ? money(lead.price) : '') + slip() +
         '<section class="shop-row"><div class="wrap"><div class="row-head"><h2>Pick your plan</h2><a href="shop.html">Go to the shop</a></div><div class="products">' + DB.visibleProducts().slice(0, 3).map(productCard).join('') + '</div></div></section>' +
         '<section class="story"><div class="wrap"><img class="rise" src="' + U.img(S.storyImage) + '" alt="Jo in a coral striped shirt, smiling" loading="lazy" width="851" height="608"><div><h2>' + esc(S.storyTitle) + '</h2>' + U.paragraphs(S.storyText.split(/\n{2,}/).slice(0, 2).join('\n\n')) + '<a href="about.html">Read the whole story</a></div></div></section>' +
         (S.showReviews ? '<section class="reviews"><div class="wrap"><h2>Trusted by 800+ South African families</h2><div class="review-list">' +
