@@ -112,97 +112,12 @@
     main.innerHTML = '<section class="wrap page-head"><h1>' + text + '</h1><p><a class="btn" href="' + href + '">' + label + '</a></p></section>';
   }
 
-  /* ---------- Home sections ---------- */
-  var week = [
-    ['Mon', 'Tuna mayo sandwich', 'Spaghetti and mince'],
-    ['Tue', 'Mince and cheese toasted sandwich', 'Chicken pasta with veggies of your choice'],
-    ['Wed', 'Chicken wraps', 'Hake, rice and vegetables'],
-    ['Thu', 'Leftovers from Wednesday', 'Schnitzel, chips and salad'],
-    ['Fri', 'Noodle and schnitzel salad', 'Homemade burgers']
-  ];
-  function planner() {
-    return '<section class="planner-section"><div class="wrap"><div class="planner-intro"><h2>Tonight\'s dinner is already tomorrow\'s lunch</h2><p>This is week one, straight from the plan. Follow the lines: the mince from Monday goes into Tuesday\'s toasted sandwiches, and it carries on like that all week. You buy less and you throw away less.</p></div>' +
-      '<div class="planner" id="planner"><svg aria-hidden="true"></svg><span class="week-dot">Week 1</span>' +
-      '<b class="row-name r-lunch">Lunch</b><b class="row-name r-dinner">Dinner</b>' +
-      week.map(function (d, i) {
-        return '<div class="day" style="--d:' + (i + 2) + '">' + d[0] + '</div><div class="cell lunch" style="--d:' + (i + 2) + '"><span>' + d[1] + '</span></div><div class="cell dinner" style="--d:' + (i + 2) + '"><span>' + d[2] + '</span></div>';
-      }).join('') + '</div></div></section>';
-  }
-  function startPlanner() {
-    var box = $('#planner'); if (!box) return;
-    var svg = $('svg', box), lunch = $$('.lunch', box), dinner = $$('.dinner', box), paths = [];
-    function draw() {
-      var b = box.getBoundingClientRect(), stacked = innerWidth < 800;
-      svg.setAttribute('viewBox', '0 0 ' + b.width + ' ' + b.height);
-      svg.innerHTML = '';
-      paths = dinner.slice(0, 4).map(function (d, i) {
-        var a = d.getBoundingClientRect(), z = lunch[i + 1].getBoundingClientRect();
-        var x1 = a.left - b.left + a.width / 2, x2 = z.left - b.left + z.width / 2;
-        var y1 = (stacked ? a.bottom : a.top) - b.top, y2 = (stacked ? z.top : z.bottom) - b.top, m = (y1 + y2) / 2;
-        var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        p.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + m + ' ' + x2 + ' ' + m + ' ' + x2 + ' ' + y2);
-        p.setAttribute('pathLength', '1');
-        svg.appendChild(p);
-        return p;
-      });
-      tick();
-    }
-    var queued = false;
-    function tick() {
-      queued = false;
-      var r = box.getBoundingClientRect();
-      var p = calm ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.82 - r.top) / (Math.min(r.height, innerHeight) * 0.9)));
-      var step = p * 10; /* lunch, dinner, line, next lunch ... */
-      lunch.forEach(function (c, i) { c.classList.toggle('on', step >= i * 2 + 0.2); });
-      dinner.forEach(function (c, i) { c.classList.toggle('on', step >= i * 2 + 0.9); });
-      paths.forEach(function (l, i) { l.style.strokeDashoffset = 1 - Math.min(1, Math.max(0, step - (i * 2 + 1.1))); });
-    }
-    addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(tick); } }, { passive: true });
-    addEventListener('resize', draw);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-    draw();
-  }
-
-  var mix = [
-    ['Protein', ['Beef mince', 'Chicken pieces', 'Pork chops', 'Hake', 'Russian sausage', 'Chicken breasts']],
-    ['Starch', ['rice', 'pasta', 'noodles', 'potatoes', 'wraps']],
-    ['Veg', ['sweetcorn', 'peas', 'carrots', 'green beans', 'butternut']]
-  ];
-  function mixer() {
-    return '<section class="mixer"><div class="wrap"><div><h2>What\'s for dinner?</h2><p>One protein, one starch, one veg. That\'s the matrix. Give it a spin and see how quickly dinner gets decided.</p><button type="button" class="btn" id="spin">Decide for me</button><p class="mix-result" role="status"></p></div>' +
-      '<div class="reels" aria-hidden="true">' + mix.map(function (m) {
-        var list = m[1].concat(m[1], m[1]);
-        return '<div class="reel"><b>' + m[0] + '</b><div class="reel-window"><ul>' + list.map(function (x) { return '<li>' + x.charAt(0).toUpperCase() + x.slice(1) + '</li>'; }).join('') + '</ul></div></div>';
-      }).join('') + '</div></div></section>';
-  }
-  function startMixer() {
-    var btn = $('#spin'); if (!btn) return;
-    var lists = $$('.reel ul'), now = [0, 0, 0];
-    btn.addEventListener('click', function () {
-      btn.disabled = true;
-      var picks = mix.map(function (m, i) {
-        var n = m[1].length, pick = (now[i] + 1 + Math.floor(Math.random() * (n - 1))) % n;
-        lists[i].style.transition = 'none';
-        lists[i].style.transform = 'translateY(calc(var(--row) * ' + -now[i] + '))';
-        lists[i].offsetHeight; /* settle before animating */
-        lists[i].style.transition = calm ? 'none' : 'transform ' + (0.9 + i * 0.35) + 's cubic-bezier(.15,.8,.2,1)';
-        lists[i].style.transform = 'translateY(calc(var(--row) * ' + -(pick + n * 2) + '))';
-        now[i] = pick;
-        return m[1][pick];
-      });
-      setTimeout(function () {
-        $('.mix-result').textContent = picks[0] + ' with ' + picks[1] + ' and ' + picks[2] + '. Sorted.';
-        btn.textContent = 'Try another one';
-        btn.disabled = false;
-      }, calm ? 0 : 1650);
-    });
-  }
-
+  /* ---------- Home sections (the dinner scenes are in kitchen.js) ---------- */
   function slip() {
     var p = DB.product('meal-plan-matrix');
     if (!p || !p.visible) return '';
     var lines = [['Meal Plan Matrix guide', 'How to mix and match so there is less waste and less thinking', 249], ['4-week meal plan', 'Fully filled in. Open it and you are done', 99], ['Weekly shopping list', 'Take it to the shop, buy what is on it', 49], ['Recipe book', '20+ quick dinners from everyday ingredients', 99]];
-    return '<section class="inside"><div class="wrap"><div class="inside-copy"><h2>Everything you get for ' + money(p.price) + '</h2><p>It tells you what to cook, what to buy, and how to make the same ingredients stretch across the week without eating the same thing twice.</p><img src="assets/img/pages-spread.jpg" alt="Pages from the meal plan shown on tablets: the weekly planner, shopping tips, a stir-fry recipe and the covers" loading="lazy" width="1500" height="1241"></div>' +
+    return '<section class="inside"><div class="wrap"><div class="inside-copy"><h2>Everything you get for ' + money(p.price) + '</h2><p>It tells you what to cook, what to buy, and how to make the same ingredients stretch across the week without eating the same thing twice.</p><img src="assets/img/tablets.webp" alt="Pages from the meal plan shown on tablets: the weekly planner, shopping tips, a stir-fry recipe and the covers" loading="lazy" width="1400" height="1140"></div>' +
       '<div class="slip-slot"><div class="slip"><p class="slip-name">Budget eat by Jo</p><ul>' + lines.map(function (l) { return '<li><span>' + l[0] + '<small>' + l[1] + '</small></span><b>' + money(l[2]) + '</b></li>'; }).join('') + '</ul>' +
       '<p class="slip-row"><span>Worth</span><span>R496</span></p><p class="slip-row total"><span>You pay</span><span>' + money(p.price) + '</span></p><button type="button" class="btn" data-add="' + esc(p.id) + '">Add to basket</button><p class="slip-foot">Once off. Yours to keep.</p></div></div></div></section>';
   }
@@ -228,7 +143,7 @@
         '<div class="hero-pic"><img src="' + U.img(S.heroImage) + '" alt="Jo holding a stack of glass containers filled with corn, carrots and baby marrows" width="838" height="1008">' +
         (lead && lead.visible ? '<a class="sticker" href="product.html?id=meal-plan-matrix"><span>4 weeks of dinners</span><b>' + money(lead.price) + '</b></a>' : '') + '</div></div></section>' +
         '<section class="five"><div class="wrap"><p class="clock" aria-hidden="true">17:00</p><div><h2>You\'ve just walked in the door and the kids are hungry</h2><p>There\'s stuff in the fridge but nothing that goes together, and you\'re standing there completely blank.</p><p class="five-turn"><mark>You\'re not disorganised.</mark> <mark>You\'re not a bad mom.</mark> <mark>You just don\'t have a system.</mark></p></div></div></section>' +
-        planner() + mixer() + slip() +
+        Kitchen.html() + slip() +
         '<section class="shop-row"><div class="wrap"><div class="row-head"><h2>Pick your plan</h2><a href="shop.html">Go to the shop</a></div><div class="products">' + DB.visibleProducts().slice(0, 3).map(productCard).join('') + '</div></div></section>' +
         '<section class="story"><div class="wrap"><img class="rise" src="' + U.img(S.storyImage) + '" alt="Jo in a coral striped shirt, smiling" loading="lazy" width="851" height="608"><div><h2>' + esc(S.storyTitle) + '</h2>' + U.paragraphs(S.storyText.split(/\n{2,}/).slice(0, 2).join('\n\n')) + '<a href="about.html">Read the whole story</a></div></div></section>' +
         (S.showReviews ? '<section class="reviews"><div class="wrap"><h2>Trusted by 800+ South African families</h2><div class="review-list">' +
@@ -238,7 +153,7 @@
         instagramSection() +
         (S.showNotes && notes.length ? '<section class="notes-row"><div class="wrap"><div class="row-head"><h2>Kitchen notes</h2><a href="notes.html">Read them all</a></div><div class="notes">' + notes.map(noteCard).join('') + '</div></div></section>' : '') +
         '<section class="promise"><div class="wrap"><h2>Try it tonight. If it\'s not worth every rand, email me.</h2><p>Use the shopping list for your next shop and cook one dinner from the plan. If you don\'t feel it was worth it, I\'ll refund you. No forms, no questions.</p><p class="signed">Jo</p><a class="btn big" href="shop.html">Choose your plan</a></div></section>';
-      startPlanner(); startMixer();
+      Kitchen.start(calm);
     },
 
     shop: function () {

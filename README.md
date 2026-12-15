@@ -17,7 +17,8 @@ Never upload Jo's paid PDFs, customer details or passwords here. A public reposi
 
 ## Things to try
 
-- Scroll the home page to watch the weekly plan fill in
+- Pack the leftovers on the home page and see what they turn into
+- Press "Try another one" under "What's for dinner?", or tap a word to swap it
 - Add a plan to the basket and go through the demo checkout
 - Sign in as Jo, then change a price, a picture or the main heading
 - Write a kitchen note, or paste an Instagram post link
